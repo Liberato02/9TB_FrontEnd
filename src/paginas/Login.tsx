@@ -3,7 +3,10 @@ import { Navigate } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, UserRound } from "lucide-react";
 
 import SimboloAria from "../compartilhado/componentes/SimboloAria";
-import { ErroCredenciais } from "../compartilhado/servicos/autenticacaoService";
+import {
+  ErroContaSemAcesso,
+  ErroCredenciais,
+} from "../compartilhado/servicos/autenticacaoService";
 import { useSessao } from "../compartilhado/sessao/contextoSessao";
 
 const texturaDiagonal =
@@ -40,8 +43,8 @@ function Login() {
       await entrar(identificador.trim(), senha);
     } catch (falha) {
       setErro(
-        falha instanceof ErroCredenciais
-          ? "Usuário ou senha incorretos."
+        falha instanceof ErroCredenciais || falha instanceof ErroContaSemAcesso
+          ? falha.message
           : "Não foi possível conectar à ÁRIA. Tente novamente.",
       );
       setSenha("");

@@ -16,6 +16,13 @@ export class ErroCredenciais extends Error {
   }
 }
 
+export class ErroContaSemAcesso extends Error {
+  constructor() {
+    super("Sua conta está sem acesso. Procure o superadministrador.");
+    this.name = "ErroContaSemAcesso";
+  }
+}
+
 const nomeCookieCsrf = "XSRF-TOKEN=";
 
 export const eventoSessaoEncerrada = "aria:sessao-encerrada";
@@ -75,6 +82,10 @@ export async function entrar(
 
   if (resposta.status === 401) {
     throw new ErroCredenciais();
+  }
+
+  if (resposta.status === 423) {
+    throw new ErroContaSemAcesso();
   }
 
   if (!resposta.ok) {
