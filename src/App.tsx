@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 
+import { navegacaoAdministracao } from "./administracao/navegacao";
 import { navegacaoCancelamentos } from "./automacoes/cancelamentos/navegacao";
 import LayoutAutomacao from "./compartilhado/componentes/LayoutAutomacao";
 import RotaProtegida from "./compartilhado/componentes/RotaProtegida";
@@ -24,6 +25,8 @@ const DetalhesCampanha = lazy(
 const ImportarArquivos = lazy(
   () => import("./automacoes/cancelamentos/telas/ImportarArquivos"),
 );
+
+const Usuarios = lazy(() => import("./administracao/telas/Usuarios"));
 
 function RedirecionarDetalheCampanha() {
   const { id } = useParams();
@@ -97,6 +100,10 @@ function App() {
             path="/cancelamentos/relatorios"
             element={<Navigate to="/cancelamentos/campanhas" replace />}
           />
+        </Route>
+
+        <Route element={<LayoutAutomacao navegacao={navegacaoAdministracao} />}>
+          <Route path="/usuarios" element={<Usuarios />} />
         </Route>
       </Route>
 
