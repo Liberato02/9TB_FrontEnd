@@ -5,6 +5,7 @@ import type { NavegacaoAutomacao } from "../tipos/NavegacaoAutomacao";
 import AlternarTema from "./AlternarTema";
 import BotaoComunicados from "./BotaoComunicados";
 import BotaoSair from "./BotaoSair";
+import BotaoUsuarios from "./BotaoUsuarios";
 import Sidebar from "./Sidebar";
 
 type LayoutAutomacaoProps = {
@@ -45,6 +46,8 @@ function LayoutAutomacao({ navegacao }: LayoutAutomacaoProps) {
             <AlternarTema />
 
             <BotaoComunicados />
+
+            <BotaoUsuarios />
 
             <BotaoSair />
           </div>
