@@ -6,6 +6,7 @@ import type { NivelAcesso } from "../../compartilhado/servicos/autenticacaoServi
 import { useSessao } from "../../compartilhado/sessao/contextoSessao";
 import FormularioUsuario from "../componentes/FormularioUsuario";
 import Janela from "../componentes/Janela";
+import RedefinirSenha from "../componentes/RedefinirSenha";
 import { nomesNivel, nomesSituacao } from "../rotulos";
 import {
   alterarSituacao,
@@ -72,6 +73,7 @@ function GestaoUsuarios({ idConectado }: { idConectado: number }) {
   const [filtroNivel, setFiltroNivel] = useState<NivelAcesso | "">("");
   const [formulario, setFormulario] = useState<Formulario>(null);
   const [confirmacao, setConfirmacao] = useState<Confirmacao>(null);
+  const [redefinindo, setRedefinindo] = useState<UsuarioApi | null>(null);
   const [emAndamento, setEmAndamento] = useState<number | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [erroAcao, setErroAcao] = useState<string | null>(null);
@@ -136,6 +138,15 @@ function GestaoUsuarios({ idConectado }: { idConectado: number }) {
     } finally {
       setEmAndamento(null);
     }
+  }
+
+  function aoRedefinir(atualizado: UsuarioApi) {
+    substituir(atualizado);
+    setRedefinindo(null);
+    setErroAcao(null);
+    setAviso(
+      `${atualizado.nome}: senha redefinida. Entregue a nova senha à pessoa.`,
+    );
   }
 
   function aoSalvar(salvo: UsuarioApi) {
@@ -404,6 +415,12 @@ function GestaoUsuarios({ idConectado }: { idConectado: number }) {
                         >
                           {nomesSituacao[item.situacao]}
                         </span>
+
+                        {item.senhaProvisoria && (
+                          <span className="mt-1 block text-xs text-texto-secundario">
+                            Senha provisória
+                          </span>
+                        )}
                       </td>
 
                       <td className="px-3 py-4 tabular-nums">
@@ -420,6 +437,17 @@ function GestaoUsuarios({ idConectado }: { idConectado: number }) {
                           >
                             Editar
                           </button>
+
+                          {!propria && (
+                            <button
+                              type="button"
+                              onClick={() => setRedefinindo(item)}
+                              disabled={ocupado}
+                              className={`${classeAcao} text-destaque`}
+                            >
+                              Redefinir senha
+                            </button>
+                          )}
 
                           {item.situacao === "ATIVO" && !propria && (
                             <button
@@ -490,6 +518,14 @@ function GestaoUsuarios({ idConectado }: { idConectado: number }) {
           propriaConta={formulario.usuario?.id === idConectado}
           aoFechar={() => setFormulario(null)}
           aoSalvar={aoSalvar}
+        />
+      )}
+
+      {redefinindo && (
+        <RedefinirSenha
+          usuario={redefinindo}
+          aoFechar={() => setRedefinindo(null)}
+          aoSalvar={aoRedefinir}
         />
       )}
 

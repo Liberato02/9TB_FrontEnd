@@ -62,9 +62,22 @@ function ProvedorSessao({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const concluirTrocaSenha = useCallback(() => {
+    setUsuario((atual) =>
+      atual ? { ...atual, senhaProvisoria: false } : atual,
+    );
+  }, []);
+
   const valor = useMemo(
-    () => ({ usuario, carregando, sessaoEncerrada, entrar, sair }),
-    [usuario, carregando, sessaoEncerrada, entrar, sair],
+    () => ({
+      usuario,
+      carregando,
+      sessaoEncerrada,
+      entrar,
+      sair,
+      concluirTrocaSenha,
+    }),
+    [usuario, carregando, sessaoEncerrada, entrar, sair, concluirTrocaSenha],
   );
 
   return <ContextoSessao value={valor}>{children}</ContextoSessao>;

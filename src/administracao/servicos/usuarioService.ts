@@ -1,6 +1,7 @@
 import {
   cabecalhoCsrf,
   conferirSessao,
+  mensagemDeErro,
   type NivelAcesso,
 } from "../../compartilhado/servicos/autenticacaoService";
 
@@ -15,6 +16,7 @@ export interface UsuarioApi {
   nomeUsuario: string | null;
   nivelAcesso: NivelAcesso;
   situacao: SituacaoUsuario;
+  senhaProvisoria: boolean;
   dataCriacao: string;
 }
 
@@ -24,16 +26,6 @@ export interface DadosUsuario {
   nomeUsuario: string;
   nivelAcesso: NivelAcesso;
   senha?: string;
-}
-
-async function mensagemDeErro(resposta: Response): Promise<string> {
-  try {
-    const corpo = (await resposta.json()) as { erro?: string };
-
-    return corpo.erro ?? `Erro inesperado (HTTP ${resposta.status}).`;
-  } catch {
-    return `Erro inesperado (HTTP ${resposta.status}).`;
-  }
 }
 
 async function lerUsuario(resposta: Response): Promise<UsuarioApi> {
@@ -87,6 +79,23 @@ export async function alterarSituacao(
       Accept: "application/json",
       ...cabecalhoCsrf(),
     },
+  });
+
+  return lerUsuario(resposta);
+}
+
+export async function redefinirSenha(
+  id: number,
+  senha: string,
+): Promise<UsuarioApi> {
+  const resposta = await fetch(`/api/usuarios/${id}/redefinir-senha`, {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      ...cabecalhoCsrf(),
+    },
+    body: JSON.stringify({ senha }),
   });
 
   return lerUsuario(resposta);

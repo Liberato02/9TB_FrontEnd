@@ -10,6 +10,8 @@ import PaginaNaoEncontrada from "./paginas/PaginaNaoEncontrada";
 
 const Login = lazy(() => import("./paginas/Login"));
 
+const CriarSenha = lazy(() => import("./paginas/CriarSenha"));
+
 const VisaoGeral = lazy(
   () => import("./automacoes/cancelamentos/telas/VisaoGeral"),
 );
@@ -42,6 +44,15 @@ function App() {
         element={
           <Suspense fallback={<div className="min-h-screen bg-noite" />}>
             <Login />
+          </Suspense>
+        }
+      />
+
+      <Route
+        path="/criar-senha"
+        element={
+          <Suspense fallback={<div className="min-h-screen bg-noite" />}>
+            <CriarSenha />
           </Suspense>
         }
       />

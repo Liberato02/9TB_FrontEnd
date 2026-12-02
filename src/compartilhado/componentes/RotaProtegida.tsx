@@ -13,6 +13,10 @@ function RotaProtegida() {
     return <Navigate to="/login" replace />;
   }
 
+  if (usuario.senhaProvisoria) {
+    return <Navigate to="/criar-senha" replace />;
+  }
+
   return <Outlet />;
 }
 

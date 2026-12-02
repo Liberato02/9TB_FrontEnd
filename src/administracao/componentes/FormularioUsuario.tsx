@@ -147,8 +147,8 @@ function FormularioUsuario({
               className={classeCampo}
             />
             <span className="mt-1 block text-xs font-normal text-texto-secundario">
-              De 12 a 72 caracteres. Entregue a senha à pessoa sem usar e-mail
-              ou mensagem.
+              De 12 a 72 caracteres. A pessoa troca a senha no primeiro acesso.
+              Entregue a senha à pessoa sem usar e-mail ou mensagem.
             </span>
           </label>
         )}
