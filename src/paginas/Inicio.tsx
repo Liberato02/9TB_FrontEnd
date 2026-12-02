@@ -3,8 +3,7 @@ import { ArrowRight, ChevronDown } from "lucide-react";
 
 import { automacoes } from "../automacoes/catalogo";
 import BotaoComunicados from "../compartilhado/componentes/BotaoComunicados";
-import BotaoSair from "../compartilhado/componentes/BotaoSair";
-import BotaoUsuarios from "../compartilhado/componentes/BotaoUsuarios";
+import MenuConta from "../compartilhado/componentes/MenuConta";
 import SimboloAria from "../compartilhado/componentes/SimboloAria";
 
 function numeroDaTela(indice: number) {
@@ -33,9 +32,7 @@ function Inicio() {
 
           <BotaoComunicados />
 
-          <BotaoUsuarios />
-
-          <BotaoSair />
+          <MenuConta />
         </div>
       </header>
 

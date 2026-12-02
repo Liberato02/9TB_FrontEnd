@@ -7,6 +7,7 @@ export interface UsuarioConectado {
   email: string | null;
   nomeUsuario: string | null;
   nivelAcesso: NivelAcesso;
+  senhaProvisoria: boolean;
 }
 
 export class ErroCredenciais extends Error {
@@ -45,6 +46,59 @@ export function cabecalhoCsrf(): Record<string, string> {
   const token = lerTokenCsrf();
 
   return token ? { "X-XSRF-TOKEN": token } : {};
+}
+
+export async function mensagemDeErro(resposta: Response): Promise<string> {
+  try {
+    const corpo = (await resposta.json()) as { erro?: string };
+
+    return corpo.erro ?? `Erro inesperado (HTTP ${resposta.status}).`;
+  } catch {
+    return `Erro inesperado (HTTP ${resposta.status}).`;
+  }
+}
+
+export function conferirNovaSenha(
+  senha: string,
+  repetida: string,
+): string | null {
+  if (senha.length < 12 || new TextEncoder().encode(senha).length > 72) {
+    return "A senha precisa ter de 12 a 72 caracteres.";
+  }
+
+  if (senha !== repetida) {
+    return "As duas senhas não são iguais.";
+  }
+
+  return null;
+}
+
+async function enviarSenha(endereco: string, dados: object): Promise<void> {
+  const resposta = await fetch(endereco, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...cabecalhoCsrf(),
+    },
+    body: JSON.stringify(dados),
+  });
+
+  conferirSessao(resposta);
+
+  if (!resposta.ok) {
+    throw new Error(await mensagemDeErro(resposta));
+  }
+}
+
+export function trocarSenhaProvisoria(senha: string): Promise<void> {
+  return enviarSenha("/api/auth/senha-provisoria", { senha });
+}
+
+export function alterarSenha(
+  senhaAtual: string,
+  novaSenha: string,
+): Promise<void> {
+  return enviarSenha("/api/auth/alterar-senha", { senhaAtual, novaSenha });
 }
 
 export async function buscarUsuarioConectado(): Promise<UsuarioConectado | null> {

@@ -8,6 +8,7 @@ export interface Sessao {
   sessaoEncerrada: boolean;
   entrar: (identificador: string, senha: string) => Promise<void>;
   sair: () => Promise<void>;
+  concluirTrocaSenha: () => void;
 }
 
 export const ContextoSessao = createContext<Sessao | null>(null);

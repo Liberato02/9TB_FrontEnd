@@ -4,8 +4,7 @@ import { matchPath, Outlet, useLocation } from "react-router-dom";
 import type { NavegacaoAutomacao } from "../tipos/NavegacaoAutomacao";
 import AlternarTema from "./AlternarTema";
 import BotaoComunicados from "./BotaoComunicados";
-import BotaoSair from "./BotaoSair";
-import BotaoUsuarios from "./BotaoUsuarios";
+import MenuConta from "./MenuConta";
 import Sidebar from "./Sidebar";
 
 type LayoutAutomacaoProps = {
@@ -47,9 +46,7 @@ function LayoutAutomacao({ navegacao }: LayoutAutomacaoProps) {
 
             <BotaoComunicados />
 
-            <BotaoUsuarios />
-
-            <BotaoSair />
+            <MenuConta />
           </div>
         </header>
 
