@@ -12,6 +12,8 @@ const Login = lazy(() => import("./paginas/Login"));
 
 const CriarSenha = lazy(() => import("./paginas/CriarSenha"));
 
+const SegundoFator = lazy(() => import("./paginas/SegundoFator"));
+
 const VisaoGeral = lazy(
   () => import("./automacoes/cancelamentos/telas/VisaoGeral"),
 );
@@ -53,6 +55,15 @@ function App() {
         element={
           <Suspense fallback={<div className="min-h-screen bg-noite" />}>
             <CriarSenha />
+          </Suspense>
+        }
+      />
+
+      <Route
+        path="/segundo-fator"
+        element={
+          <Suspense fallback={<div className="min-h-screen bg-noite" />}>
+            <SegundoFator />
           </Suspense>
         }
       />
