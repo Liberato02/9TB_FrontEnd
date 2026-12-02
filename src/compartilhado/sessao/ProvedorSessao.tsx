@@ -68,6 +68,18 @@ function ProvedorSessao({ children }: { children: ReactNode }) {
     );
   }, []);
 
+  const concluirSegundoFator = useCallback(() => {
+    setUsuario((atual) =>
+      atual
+        ? {
+            ...atual,
+            segundoFatorConfigurado: true,
+            segundoFatorConfirmado: true,
+          }
+        : atual,
+    );
+  }, []);
+
   const valor = useMemo(
     () => ({
       usuario,
@@ -76,8 +88,17 @@ function ProvedorSessao({ children }: { children: ReactNode }) {
       entrar,
       sair,
       concluirTrocaSenha,
+      concluirSegundoFator,
     }),
-    [usuario, carregando, sessaoEncerrada, entrar, sair, concluirTrocaSenha],
+    [
+      usuario,
+      carregando,
+      sessaoEncerrada,
+      entrar,
+      sair,
+      concluirTrocaSenha,
+      concluirSegundoFator,
+    ],
   );
 
   return <ContextoSessao value={valor}>{children}</ContextoSessao>;

@@ -7,7 +7,8 @@ import {
 
 export type SituacaoUsuario = "ATIVO" | "BLOQUEADO" | "INATIVO";
 
-export type AcaoConta = "bloquear" | "desbloquear" | "desativar" | "reativar";
+export type AcaoConta =
+  "bloquear" | "desbloquear" | "desativar" | "reativar" | "zerar-segundo-fator";
 
 export interface UsuarioApi {
   id: number;
@@ -17,6 +18,7 @@ export interface UsuarioApi {
   nivelAcesso: NivelAcesso;
   situacao: SituacaoUsuario;
   senhaProvisoria: boolean;
+  segundoFatorConfigurado: boolean;
   dataCriacao: string;
 }
 

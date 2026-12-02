@@ -18,10 +18,33 @@ import {
 
 type Formulario = { usuario: UsuarioApi | null } | null;
 
+type AcaoConfirmada = "bloquear" | "desativar" | "zerar-segundo-fator";
+
 type Confirmacao = {
   usuario: UsuarioApi;
-  acao: "bloquear" | "desativar";
+  acao: AcaoConfirmada;
 } | null;
+
+const titulosConfirmacao: Record<AcaoConfirmada, string> = {
+  bloquear: "Bloquear conta",
+  desativar: "Desativar conta",
+  "zerar-segundo-fator": "Zerar segundo fator",
+};
+
+const textosConfirmacao: Record<AcaoConfirmada, string> = {
+  bloquear:
+    "perde o acesso na hora e só volta a entrar quando a conta for desbloqueada.",
+  desativar:
+    "perde o acesso na hora. A conta fica guardada e pode ser reativada depois.",
+  "zerar-segundo-fator":
+    "vai ler um QR code novo no Google Authenticator na próxima entrada. Se estiver usando a ÁRIA agora, continua conectado até sair.",
+};
+
+const botoesConfirmacao: Record<AcaoConfirmada, string> = {
+  bloquear: "Bloquear",
+  desativar: "Desativar",
+  "zerar-segundo-fator": "Zerar",
+};
 
 const coresSituacao: Record<SituacaoUsuario, string> = {
   ATIVO: "bg-sucesso-suave text-sucesso",
@@ -34,6 +57,8 @@ const mensagensAcao: Record<AcaoConta, string> = {
   desbloquear: "conta desbloqueada.",
   desativar: "conta desativada.",
   reativar: "conta reativada.",
+  "zerar-segundo-fator":
+    "segundo fator zerado. Na próxima entrada, a pessoa lê um QR code novo.",
 };
 
 const classeFiltro =
@@ -421,6 +446,12 @@ function GestaoUsuarios({ idConectado }: { idConectado: number }) {
                             Senha provisória
                           </span>
                         )}
+
+                        {!item.segundoFatorConfigurado && (
+                          <span className="mt-1 block text-xs text-texto-secundario">
+                            Sem segundo fator
+                          </span>
+                        )}
                       </td>
 
                       <td className="px-3 py-4 tabular-nums">
@@ -446,6 +477,22 @@ function GestaoUsuarios({ idConectado }: { idConectado: number }) {
                               className={`${classeAcao} text-destaque`}
                             >
                               Redefinir senha
+                            </button>
+                          )}
+
+                          {item.segundoFatorConfigurado && !propria && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setConfirmacao({
+                                  usuario: item,
+                                  acao: "zerar-segundo-fator",
+                                })
+                              }
+                              disabled={ocupado}
+                              className={`${classeAcao} text-destaque`}
+                            >
+                              Zerar segundo fator
                             </button>
                           )}
 
@@ -531,17 +578,11 @@ function GestaoUsuarios({ idConectado }: { idConectado: number }) {
 
       {confirmacao && (
         <Janela
-          titulo={
-            confirmacao.acao === "bloquear"
-              ? "Bloquear conta"
-              : "Desativar conta"
-          }
+          titulo={titulosConfirmacao[confirmacao.acao]}
           aoFechar={() => setConfirmacao(null)}
         >
           <p className="text-sm leading-6 text-texto-secundario">
-            {confirmacao.acao === "bloquear"
-              ? `${confirmacao.usuario.nome} perde o acesso na hora e só volta a entrar quando a conta for desbloqueada.`
-              : `${confirmacao.usuario.nome} perde o acesso na hora. A conta fica guardada e pode ser reativada depois.`}
+            {confirmacao.usuario.nome} {textosConfirmacao[confirmacao.acao]}
           </p>
 
           <div className="mt-6 flex justify-end gap-3">
@@ -561,7 +602,7 @@ function GestaoUsuarios({ idConectado }: { idConectado: number }) {
               }
               className="rounded-lg bg-coral px-5 py-2.5 text-sm font-semibold text-noite transition-colors hover:bg-coral-forte"
             >
-              {confirmacao.acao === "bloquear" ? "Bloquear" : "Desativar"}
+              {botoesConfirmacao[confirmacao.acao]}
             </button>
           </div>
         </Janela>

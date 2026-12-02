@@ -17,6 +17,10 @@ function RotaProtegida() {
     return <Navigate to="/criar-senha" replace />;
   }
 
+  if (!usuario.segundoFatorConfirmado) {
+    return <Navigate to="/segundo-fator" replace />;
+  }
+
   return <Outlet />;
 }
 

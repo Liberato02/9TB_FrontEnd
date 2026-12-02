@@ -8,6 +8,13 @@ export interface UsuarioConectado {
   nomeUsuario: string | null;
   nivelAcesso: NivelAcesso;
   senhaProvisoria: boolean;
+  segundoFatorConfigurado: boolean;
+  segundoFatorConfirmado: boolean;
+}
+
+export interface ConfiguracaoSegundoFator {
+  chave: string;
+  endereco: string;
 }
 
 export class ErroCredenciais extends Error {
@@ -73,7 +80,7 @@ export function conferirNovaSenha(
   return null;
 }
 
-async function enviarSenha(endereco: string, dados: object): Promise<void> {
+async function enviarJson(endereco: string, dados: object): Promise<void> {
   const resposta = await fetch(endereco, {
     method: "POST",
     headers: {
@@ -91,14 +98,39 @@ async function enviarSenha(endereco: string, dados: object): Promise<void> {
 }
 
 export function trocarSenhaProvisoria(senha: string): Promise<void> {
-  return enviarSenha("/api/auth/senha-provisoria", { senha });
+  return enviarJson("/api/auth/senha-provisoria", { senha });
 }
 
 export function alterarSenha(
   senhaAtual: string,
   novaSenha: string,
 ): Promise<void> {
-  return enviarSenha("/api/auth/alterar-senha", { senhaAtual, novaSenha });
+  return enviarJson("/api/auth/alterar-senha", { senhaAtual, novaSenha });
+}
+
+export async function configurarSegundoFator(): Promise<ConfiguracaoSegundoFator> {
+  const resposta = await fetch("/api/auth/segundo-fator/configurar", {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      ...cabecalhoCsrf(),
+    },
+  });
+
+  conferirSessao(resposta);
+
+  if (!resposta.ok) {
+    throw new Error(await mensagemDeErro(resposta));
+  }
+
+  return (await resposta.json()) as ConfiguracaoSegundoFator;
+}
+
+export function confirmarSegundoFator(
+  codigo: string,
+  lembrar: boolean,
+): Promise<void> {
+  return enviarJson("/api/auth/segundo-fator/confirmar", { codigo, lembrar });
 }
 
 export async function buscarUsuarioConectado(): Promise<UsuarioConectado | null> {
