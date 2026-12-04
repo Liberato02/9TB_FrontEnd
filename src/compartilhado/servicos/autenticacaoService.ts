@@ -1,5 +1,4 @@
-export type NivelAcesso =
-  "SUPERADMINISTRADOR" | "ADMINISTRADOR" | "FUNCIONARIO";
+export type NivelAcesso = "SUPERADMINISTRADOR" | "FUNCIONARIO";
 
 export interface UsuarioConectado {
   id: number;

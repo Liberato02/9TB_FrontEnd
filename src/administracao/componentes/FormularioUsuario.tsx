@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import type { NivelAcesso } from "../../compartilhado/servicos/autenticacaoService";
 import {
   salvarUsuario,
+  type CargoApi,
   type SetorApi,
   type UsuarioApi,
 } from "../servicos/usuarioService";
@@ -11,6 +12,7 @@ import Janela from "./Janela";
 
 type FormularioUsuarioProps = {
   usuario: UsuarioApi | null;
+  cargos: CargoApi[];
   setores: SetorApi[];
   propriaConta: boolean;
   aoFechar: () => void;
@@ -20,14 +22,11 @@ type FormularioUsuarioProps = {
 const classeCampo =
   "mt-1 w-full rounded-lg border border-borda bg-superficie px-3 py-2.5 text-sm outline-none placeholder:text-texto-suave focus:border-destaque disabled:bg-superficie-suave disabled:text-texto-secundario";
 
-const niveis: NivelAcesso[] = [
-  "FUNCIONARIO",
-  "ADMINISTRADOR",
-  "SUPERADMINISTRADOR",
-];
+const niveis: NivelAcesso[] = ["FUNCIONARIO", "SUPERADMINISTRADOR"];
 
 function FormularioUsuario({
   usuario,
+  cargos,
   setores,
   propriaConta,
   aoFechar,
@@ -38,6 +37,9 @@ function FormularioUsuario({
   const [nomeUsuario, setNomeUsuario] = useState(usuario?.nomeUsuario ?? "");
   const [nivelAcesso, setNivelAcesso] = useState<NivelAcesso>(
     usuario?.nivelAcesso ?? "FUNCIONARIO",
+  );
+  const [cargo, setCargo] = useState(
+    usuario?.cargo ? String(usuario.cargo.id) : "",
   );
   const [setoresMarcados, setSetoresMarcados] = useState<number[]>(
     usuario?.setores.map((setor) => setor.id) ?? [],
@@ -66,6 +68,7 @@ function FormularioUsuario({
           email,
           nomeUsuario,
           nivelAcesso,
+          cargo: cargo ? Number(cargo) : null,
           setores: setoresMarcados,
           ...(usuario ? {} : { senha }),
         },
@@ -153,6 +156,29 @@ function FormularioUsuario({
           </p>
         )}
 
+        <label className="block text-sm font-medium">
+          Cargo
+          <select
+            value={cargo}
+            onChange={(evento) => setCargo(evento.target.value)}
+            className={classeCampo}
+          >
+            <option value="">
+              {nivelAcesso === "FUNCIONARIO" ? "Escolha o cargo" : "Sem cargo"}
+            </option>
+            {cargos.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.nome}
+              </option>
+            ))}
+          </select>
+          {nivelAcesso !== "FUNCIONARIO" && (
+            <span className="mt-1 block text-xs font-normal text-texto-secundario">
+              Opcional para superadministrador.
+            </span>
+          )}
+        </label>
+
         <fieldset>
           <legend className="text-sm font-medium">Setores</legend>
 
@@ -176,7 +202,7 @@ function FormularioUsuario({
           <p className="mt-1 text-xs text-texto-secundario">
             {nivelAcesso === "FUNCIONARIO"
               ? "Marque pelo menos um setor."
-              : "Opcional para administrador e superadministrador."}
+              : "Opcional para superadministrador."}
           </p>
         </fieldset>
 
