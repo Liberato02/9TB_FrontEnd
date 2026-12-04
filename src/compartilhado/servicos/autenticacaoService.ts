@@ -18,8 +18,8 @@ export interface ConfiguracaoSegundoFator {
 }
 
 export class ErroCredenciais extends Error {
-  constructor() {
-    super("Usuário ou senha incorretos.");
+  constructor(mensagem = "Usuário ou senha incorretos.") {
+    super(mensagem);
     this.name = "ErroCredenciais";
   }
 }
@@ -167,7 +167,10 @@ export async function entrar(
   });
 
   if (resposta.status === 401) {
-    throw new ErroCredenciais();
+    const corpo = (await resposta.json().catch(() => null)) as {
+      erro?: string;
+    } | null;
+    throw new ErroCredenciais(corpo?.erro);
   }
 
   if (resposta.status === 423) {
