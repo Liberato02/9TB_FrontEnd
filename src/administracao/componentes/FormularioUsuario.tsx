@@ -1,12 +1,17 @@
 import { useState, type FormEvent } from "react";
 
 import type { NivelAcesso } from "../../compartilhado/servicos/autenticacaoService";
-import { salvarUsuario, type UsuarioApi } from "../servicos/usuarioService";
+import {
+  salvarUsuario,
+  type SetorApi,
+  type UsuarioApi,
+} from "../servicos/usuarioService";
 import { nomesNivel } from "../rotulos";
 import Janela from "./Janela";
 
 type FormularioUsuarioProps = {
   usuario: UsuarioApi | null;
+  setores: SetorApi[];
   propriaConta: boolean;
   aoFechar: () => void;
   aoSalvar: (usuario: UsuarioApi) => void;
@@ -23,6 +28,7 @@ const niveis: NivelAcesso[] = [
 
 function FormularioUsuario({
   usuario,
+  setores,
   propriaConta,
   aoFechar,
   aoSalvar,
@@ -33,9 +39,20 @@ function FormularioUsuario({
   const [nivelAcesso, setNivelAcesso] = useState<NivelAcesso>(
     usuario?.nivelAcesso ?? "FUNCIONARIO",
   );
+  const [setoresMarcados, setSetoresMarcados] = useState<number[]>(
+    usuario?.setores.map((setor) => setor.id) ?? [],
+  );
   const [senha, setSenha] = useState("");
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+
+  function alternarSetor(id: number) {
+    setSetoresMarcados((atuais) =>
+      atuais.includes(id)
+        ? atuais.filter((item) => item !== id)
+        : [...atuais, id],
+    );
+  }
 
   async function aoEnviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -49,6 +66,7 @@ function FormularioUsuario({
           email,
           nomeUsuario,
           nivelAcesso,
+          setores: setoresMarcados,
           ...(usuario ? {} : { senha }),
         },
         usuario?.id,
@@ -134,6 +152,33 @@ function FormularioUsuario({
             Você não pode mudar o próprio nível de acesso.
           </p>
         )}
+
+        <fieldset>
+          <legend className="text-sm font-medium">Setores</legend>
+
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {setores.map((setor) => (
+              <label
+                key={setor.id}
+                className="flex items-center gap-2 rounded-lg border border-borda px-3 py-2 text-sm"
+              >
+                <input
+                  type="checkbox"
+                  checked={setoresMarcados.includes(setor.id)}
+                  onChange={() => alternarSetor(setor.id)}
+                  className="accent-destaque"
+                />
+                {setor.nome}
+              </label>
+            ))}
+          </div>
+
+          <p className="mt-1 text-xs text-texto-secundario">
+            {nivelAcesso === "FUNCIONARIO"
+              ? "Marque pelo menos um setor."
+              : "Opcional para administrador e superadministrador."}
+          </p>
+        </fieldset>
 
         {!usuario && (
           <label className="block text-sm font-medium">
