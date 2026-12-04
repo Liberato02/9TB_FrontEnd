@@ -6,8 +6,10 @@ export interface Sessao {
   usuario: UsuarioConectado | null;
   carregando: boolean;
   sessaoEncerrada: boolean;
+  inatividade: boolean;
   entrar: (identificador: string, senha: string) => Promise<void>;
   sair: () => Promise<void>;
+  sairPorInatividade: () => Promise<void>;
   concluirTrocaSenha: () => void;
   concluirSegundoFator: () => void;
 }

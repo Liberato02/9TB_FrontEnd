@@ -19,6 +19,7 @@ function ProvedorSessao({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<UsuarioConectado | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [sessaoEncerrada, setSessaoEncerrada] = useState(false);
+  const [inatividade, setInatividade] = useState(false);
 
   useEffect(() => {
     let ativo = true;
@@ -51,6 +52,7 @@ function ProvedorSessao({ children }: { children: ReactNode }) {
   const entrar = useCallback(async (identificador: string, senha: string) => {
     setUsuario(await entrarApi(identificador, senha));
     setSessaoEncerrada(false);
+    setInatividade(false);
   }, []);
 
   const sair = useCallback(async () => {
@@ -58,8 +60,16 @@ function ProvedorSessao({ children }: { children: ReactNode }) {
       await sairApi();
     } finally {
       setSessaoEncerrada(false);
+      setInatividade(false);
       setUsuario(null);
     }
+  }, []);
+
+  const sairPorInatividade = useCallback(async () => {
+    await sairApi().catch(() => undefined);
+    setSessaoEncerrada(false);
+    setInatividade(true);
+    setUsuario(null);
   }, []);
 
   const concluirTrocaSenha = useCallback(() => {
@@ -85,8 +95,10 @@ function ProvedorSessao({ children }: { children: ReactNode }) {
       usuario,
       carregando,
       sessaoEncerrada,
+      inatividade,
       entrar,
       sair,
+      sairPorInatividade,
       concluirTrocaSenha,
       concluirSegundoFator,
     }),
@@ -94,8 +106,10 @@ function ProvedorSessao({ children }: { children: ReactNode }) {
       usuario,
       carregando,
       sessaoEncerrada,
+      inatividade,
       entrar,
       sair,
+      sairPorInatividade,
       concluirTrocaSenha,
       concluirSegundoFator,
     ],
