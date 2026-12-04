@@ -1,6 +1,7 @@
 import { Navigate, Outlet } from "react-router-dom";
 
 import { useSessao } from "../sessao/contextoSessao";
+import VigiaInatividade from "../sessao/VigiaInatividade";
 
 function RotaProtegida() {
   const { usuario, carregando } = useSessao();
@@ -21,7 +22,12 @@ function RotaProtegida() {
     return <Navigate to="/segundo-fator" replace />;
   }
 
-  return <Outlet />;
+  return (
+    <>
+      <Outlet />
+      <VigiaInatividade />
+    </>
+  );
 }
 
 export default RotaProtegida;
