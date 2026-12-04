@@ -3,7 +3,6 @@ import type { SituacaoUsuario } from "./servicos/usuarioService";
 
 export const nomesNivel: Record<NivelAcesso, string> = {
   SUPERADMINISTRADOR: "Superadministrador",
-  ADMINISTRADOR: "Administrador",
   FUNCIONARIO: "Funcionário",
 };
 

@@ -10,6 +10,11 @@ export type SituacaoUsuario = "ATIVO" | "BLOQUEADO" | "INATIVO";
 export type AcaoConta =
   "bloquear" | "desbloquear" | "desativar" | "reativar" | "zerar-segundo-fator";
 
+export interface CargoApi {
+  id: number;
+  nome: string;
+}
+
 export interface SetorApi {
   id: number;
   nome: string;
@@ -21,6 +26,7 @@ export interface UsuarioApi {
   email: string | null;
   nomeUsuario: string | null;
   nivelAcesso: NivelAcesso;
+  cargo: CargoApi | null;
   setores: SetorApi[];
   situacao: SituacaoUsuario;
   senhaProvisoria: boolean;
@@ -33,6 +39,7 @@ export interface DadosUsuario {
   email: string;
   nomeUsuario: string;
   nivelAcesso: NivelAcesso;
+  cargo: number | null;
   setores: number[];
   senha?: string;
 }
@@ -59,6 +66,20 @@ export async function listarUsuarios(): Promise<UsuarioApi[]> {
   }
 
   return (await resposta.json()) as UsuarioApi[];
+}
+
+export async function listarCargos(): Promise<CargoApi[]> {
+  const resposta = await fetch("/api/usuarios/cargos", {
+    headers: { Accept: "application/json" },
+  });
+
+  conferirSessao(resposta);
+
+  if (!resposta.ok) {
+    throw new Error(await mensagemDeErro(resposta));
+  }
+
+  return (await resposta.json()) as CargoApi[];
 }
 
 export async function listarSetores(): Promise<SetorApi[]> {
