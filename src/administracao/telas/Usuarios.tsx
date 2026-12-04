@@ -10,8 +10,10 @@ import RedefinirSenha from "../componentes/RedefinirSenha";
 import { nomesNivel, nomesSituacao } from "../rotulos";
 import {
   alterarSituacao,
+  listarSetores,
   listarUsuarios,
   type AcaoConta,
+  type SetorApi,
   type SituacaoUsuario,
   type UsuarioApi,
 } from "../servicos/usuarioService";
@@ -89,6 +91,7 @@ function normalizar(texto: string): string {
 
 function GestaoUsuarios({ idConectado }: { idConectado: number }) {
   const [usuarios, setUsuarios] = useState<UsuarioApi[]>([]);
+  const [setores, setSetores] = useState<SetorApi[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(false);
   const [pesquisa, setPesquisa] = useState("");
@@ -96,6 +99,7 @@ function GestaoUsuarios({ idConectado }: { idConectado: number }) {
     "",
   );
   const [filtroNivel, setFiltroNivel] = useState<NivelAcesso | "">("");
+  const [filtroSetor, setFiltroSetor] = useState("");
   const [formulario, setFormulario] = useState<Formulario>(null);
   const [confirmacao, setConfirmacao] = useState<Confirmacao>(null);
   const [redefinindo, setRedefinindo] = useState<UsuarioApi | null>(null);
@@ -108,10 +112,14 @@ function GestaoUsuarios({ idConectado }: { idConectado: number }) {
 
     async function carregar() {
       try {
-        const dados = await listarUsuarios();
+        const [dados, listaSetores] = await Promise.all([
+          listarUsuarios(),
+          listarSetores(),
+        ]);
 
         if (ativo) {
           setUsuarios(dados);
+          setSetores(listaSetores);
           setErro(false);
         }
       } catch (erroConsulta) {
@@ -221,12 +229,16 @@ function GestaoUsuarios({ idConectado }: { idConectado: number }) {
     (item) =>
       (!filtroSituacao || item.situacao === filtroSituacao) &&
       (!filtroNivel || item.nivelAcesso === filtroNivel) &&
+      (!filtroSetor ||
+        item.setores.some((setor) => String(setor.id) === filtroSetor)) &&
       [item.nome, item.email ?? "", item.nomeUsuario ?? ""].some((campo) =>
         normalizar(campo).includes(termo),
       ),
   );
 
-  const filtrando = Boolean(termo || filtroSituacao || filtroNivel);
+  const filtrando = Boolean(
+    termo || filtroSituacao || filtroNivel || filtroSetor,
+  );
   const indisponivel = carregando || erro;
 
   return (
@@ -337,6 +349,21 @@ function GestaoUsuarios({ idConectado }: { idConectado: number }) {
               </option>
             ))}
           </select>
+
+          <select
+            aria-label="Filtrar por setor"
+            value={filtroSetor}
+            onChange={(evento) => setFiltroSetor(evento.target.value)}
+            disabled={indisponivel}
+            className={classeFiltro}
+          >
+            <option value="">Todos os setores</option>
+            {setores.map((setor) => (
+              <option key={setor.id} value={setor.id}>
+                {setor.nome}
+              </option>
+            ))}
+          </select>
         </div>
 
         {aviso && (
@@ -365,6 +392,7 @@ function GestaoUsuarios({ idConectado }: { idConectado: number }) {
                 <th className="px-3 py-3 font-medium">E-mail</th>
                 <th className="px-3 py-3 font-medium">Nome de usuário</th>
                 <th className="px-3 py-3 font-medium">Nível</th>
+                <th className="px-3 py-3 font-medium">Setor</th>
                 <th className="px-3 py-3 font-medium">Situação</th>
                 <th className="px-3 py-3 font-medium">Criado em</th>
                 <th className="px-3 py-3 font-medium">Ações</th>
@@ -375,7 +403,7 @@ function GestaoUsuarios({ idConectado }: { idConectado: number }) {
               {carregando && (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={8}
                     className="px-3 py-8 text-center text-texto-suave"
                   >
                     Carregando usuários...
@@ -386,7 +414,7 @@ function GestaoUsuarios({ idConectado }: { idConectado: number }) {
               {!carregando && erro && (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={8}
                     role="alert"
                     className="px-3 py-8 text-center text-erro"
                   >
@@ -399,7 +427,7 @@ function GestaoUsuarios({ idConectado }: { idConectado: number }) {
               {!indisponivel && filtrados.length === 0 && (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={8}
                     className="px-3 py-8 text-center text-texto-suave"
                   >
                     Nenhum usuário corresponde à pesquisa e aos filtros.
@@ -432,6 +460,12 @@ function GestaoUsuarios({ idConectado }: { idConectado: number }) {
 
                       <td className="px-3 py-4">
                         {nomesNivel[item.nivelAcesso]}
+                      </td>
+
+                      <td className="px-3 py-4">
+                        {item.setores.length > 0
+                          ? item.setores.map((setor) => setor.nome).join(", ")
+                          : "–"}
                       </td>
 
                       <td className="px-3 py-4">
@@ -562,6 +596,7 @@ function GestaoUsuarios({ idConectado }: { idConectado: number }) {
       {formulario && (
         <FormularioUsuario
           usuario={formulario.usuario}
+          setores={setores}
           propriaConta={formulario.usuario?.id === idConectado}
           aoFechar={() => setFormulario(null)}
           aoSalvar={aoSalvar}
